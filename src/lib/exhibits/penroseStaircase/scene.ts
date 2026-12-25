@@ -313,10 +313,12 @@ export function createPenroseStaircaseScene(
 
     updateWalker(time);
 
-    const desiredCameraPosition = reveal ? revealCameraPosition : homeCameraPosition;
-    camera.position.lerp(desiredCameraPosition, deltaSeconds * 1.5);
+    if (cameraTransitionFrames > 0) {
+      camera.position.copy(reveal ? revealCameraPosition : homeCameraPosition);
+      controls.target.copy(cameraTarget);
+      cameraTransitionFrames -= 1;
+    }
     controls.update();
-    camera.lookAt(cameraTarget);
     renderer.render(scene, camera);
     animationFrame = window.requestAnimationFrame(animate);
   };
