@@ -34,20 +34,16 @@ const CORNERS = [
   new THREE.Vector3(-2.5, 5.15, 2),
 ];
 
-const boxMaterials = new Map<number, THREE.MeshStandardMaterial>();
+const boxMaterials = new Map<number, THREE.MeshBasicMaterial>();
 
 // Reuse materials by color so the many stair parts stay light on the GPU.
-function getBoxMaterial(color: number): THREE.MeshStandardMaterial {
+function getBoxMaterial(color: number): THREE.MeshBasicMaterial {
   const existingMaterial = boxMaterials.get(color);
   if (existingMaterial) {
     return existingMaterial;
   }
 
-  const material = new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.78,
-    metalness: 0.02,
-  });
+  const material = new THREE.MeshBasicMaterial({ color });
   boxMaterials.set(color, material);
   return material;
 }
@@ -136,9 +132,8 @@ function createWalker(): {
   const group = new THREE.Group();
 
   const bodyGeometry = new THREE.CylinderGeometry(0.19, 0.22, 0.62, 24);
-  const bodyMaterial = new THREE.MeshStandardMaterial({
+  const bodyMaterial = new THREE.MeshBasicMaterial({
     color: COLORS.walker,
-    roughness: 0.55,
   });
   const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
   body.position.y = 0.72;
@@ -146,9 +141,8 @@ function createWalker(): {
   group.add(body);
 
   const headGeometry = new THREE.SphereGeometry(0.19, 28, 20);
-  const headMaterial = new THREE.MeshStandardMaterial({
+  const headMaterial = new THREE.MeshBasicMaterial({
     color: COLORS.walkerAccent,
-    roughness: 0.35,
   });
   const head = new THREE.Mesh(headGeometry, headMaterial);
   head.position.y = 1.22;
@@ -174,7 +168,6 @@ export function createPenroseStaircaseScene(
 ): PenroseSceneController {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(COLORS.canvas);
-  scene.fog = new THREE.Fog(COLORS.canvas, 14, 24);
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
   const homeCameraPosition = new THREE.Vector3(7.6, 6.4, 8.8);
@@ -259,9 +252,8 @@ export function createPenroseStaircaseScene(
 
   for (const point of [CORNERS[0], CORNERS[CORNERS.length - 1]]) {
     const ringGeometry = new THREE.SphereGeometry(0.22, 28, 20);
-    const ringMaterial = new THREE.MeshStandardMaterial({
+    const ringMaterial = new THREE.MeshBasicMaterial({
       color: COLORS.accent,
-      roughness: 0.3,
     });
     const ring = new THREE.Mesh(ringGeometry, ringMaterial);
     ring.position.copy(point);
@@ -323,10 +315,15 @@ export function createPenroseStaircaseScene(
     const desiredCameraPosition = reveal ? revealCameraPosition : homeCameraPosition;
     camera.position.lerp(desiredCameraPosition, deltaSeconds * 1.5);
     controls.update();
+    camera.lookAt(cameraTarget);
     renderer.render(scene, camera);
     animationFrame = window.requestAnimationFrame(animate);
   };
 
+  updateWalker(performance.now());
+  controls.update();
+  camera.lookAt(cameraTarget);
+  renderer.render(scene, camera);
   animationFrame = window.requestAnimationFrame(animate);
 
   return {
@@ -366,7 +363,7 @@ export function createPenroseStaircaseScene(
             : [object.material];
           for (const material of materials) {
             if (
-              !boxMaterials.has((material as THREE.MeshStandardMaterial).color.getHex())
+              !boxMaterials.has((material as THREE.MeshBasicMaterial).color.getHex())
             ) {
               material.dispose();
             }
