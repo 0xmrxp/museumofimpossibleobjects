@@ -34,7 +34,25 @@ const CORNERS = [
   new THREE.Vector3(-2.5, 5.15, 2),
 ];
 
-// Create a shadow casting box for steps supports and architectural details.
+const boxMaterials = new Map<number, THREE.MeshStandardMaterial>();
+
+// Reuse materials by color so the many stair parts stay light on the GPU.
+function getBoxMaterial(color: number): THREE.MeshStandardMaterial {
+  const existingMaterial = boxMaterials.get(color);
+  if (existingMaterial) {
+    return existingMaterial;
+  }
+
+  const material = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.78,
+    metalness: 0.02,
+  });
+  boxMaterials.set(color, material);
+  return material;
+}
+
+// Create a box for steps supports and architectural details.
 function createBox(
   width: number,
   height: number,
@@ -42,13 +60,7 @@ function createBox(
   color: number,
 ): THREE.Mesh {
   const geometry = new THREE.BoxGeometry(width, height, depth);
-  const material = new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.78,
-    metalness: 0.02,
-  });
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.castShadow = true;
+  const mesh = new THREE.Mesh(geometry, getBoxMaterial(color));
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -173,8 +185,7 @@ export function createPenroseStaircaseScene(
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = false;
   container.appendChild(renderer.domElement);
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -189,8 +200,7 @@ export function createPenroseStaircaseScene(
 
   const keyLight = new THREE.DirectionalLight(0xffffff, 3.4);
   keyLight.position.set(5, 9, 6);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.castShadow = false;
   scene.add(keyLight);
 
   const accentLight = new THREE.PointLight(COLORS.accent, 8, 9);
@@ -355,7 +365,11 @@ export function createPenroseStaircaseScene(
             ? object.material
             : [object.material];
           for (const material of materials) {
-            material.dispose();
+            if (
+              !boxMaterials.has((material as THREE.MeshStandardMaterial).color.getHex())
+            ) {
+              material.dispose();
+            }
           }
         }
       });
