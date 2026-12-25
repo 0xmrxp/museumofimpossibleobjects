@@ -116,8 +116,19 @@ export function PenroseStaircase() {
       }
     }, 800);
 
+    const visibilityTimer = window.setInterval(() => {
+      const bounds = host.getBoundingClientRect();
+      const visibleHeight =
+        Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, 0);
+      const center = bounds.top + bounds.height / 2;
+      if (visibleHeight > 300 && center > 0 && center < window.innerHeight) {
+        startScene();
+      }
+    }, 1000);
+
     return () => {
       window.clearTimeout(fallbackTimer);
+      window.clearInterval(visibilityTimer);
       observer.disconnect();
       stopScene();
     };

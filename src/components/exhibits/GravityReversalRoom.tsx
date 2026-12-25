@@ -104,23 +104,7 @@ export function GravityReversalRoom() {
     );
     observer.observe(host);
 
-    // Some browsers miss observer transitions during fast anchor scrolling.
-    // A light visibility check keeps the visible exhibit scene alive.
-    const visibilityTimer = window.setInterval(() => {
-      const bounds = host.getBoundingClientRect();
-      const visibleHeight =
-        Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, 0);
-      const center = bounds.top + bounds.height / 2;
-      const visible = visibleHeight > 300 && center > 0 && center < window.innerHeight;
-      if (visible) {
-        startScene();
-      } else if (controller || startPending) {
-        stopScene();
-      }
-    }, 1000);
-
     return () => {
-      window.clearInterval(visibilityTimer);
       observer.disconnect();
       stopScene();
     };
