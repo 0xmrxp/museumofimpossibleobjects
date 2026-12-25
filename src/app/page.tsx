@@ -1,5 +1,6 @@
-// Museum home page with the first playable exhibit and collection preview.
+// Museum home page with playable exhibits and collection preview.
 import { GravityReversalRoom } from "@/components/exhibits/GravityReversalRoom";
+import { PenroseStaircase } from "@/components/exhibits/PenroseStaircase";
 import { exhibitCatalog } from "@/lib/exhibits/catalog";
 
 // Compose the public museum entrance around the live Gravity Reversal Room.
@@ -33,13 +34,17 @@ export default function HomePage() {
             physics principle behind it.
           </p>
           <a className="primaryButton heroButton" href="#exhibit">
-            Visit exhibit 001
+            Visit the exhibits
           </a>
         </div>
       </section>
 
       <div id="exhibit" className="exhibitAnchor">
         <GravityReversalRoom />
+      </div>
+
+      <div id="penroseExhibit" className="exhibitAnchor exhibitSpacing">
+        <PenroseStaircase />
       </div>
 
       <section className="collection" id="collection">

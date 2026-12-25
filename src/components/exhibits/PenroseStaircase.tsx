@@ -1,0 +1,196 @@
+// Interactive visitor experience for the Penrose Staircase exhibit.
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  createPenroseStaircaseScene,
+  type PenroseSceneController,
+} from "@/lib/exhibits/penroseStaircase/scene";
+import {
+  defaultPenroseStaircaseSpec,
+  describeWalkerSpeed,
+  MAXIMUM_WALKER_SPEED,
+  MINIMUM_WALKER_SPEED,
+} from "@/lib/exhibits/penroseStaircase/spec";
+
+const guessChoices = [
+  {
+    id: "gap",
+    label: "One corner hides a height gap",
+    correct: true,
+  },
+  {
+    id: "loop",
+    label: "The staircase is a real closed loop",
+    correct: false,
+  },
+  {
+    id: "walker",
+    label: "The walker teleports at every corner",
+    correct: false,
+  },
+] as const;
+
+type GuessId = (typeof guessChoices)[number]["id"];
+
+// Render the exhibit canvas together with walker guess and reveal controls.
+export function PenroseStaircase() {
+  const canvasHostRef = useRef<HTMLDivElement>(null);
+  const sceneControllerRef = useRef<PenroseSceneController | null>(null);
+  const [running, setRunning] = useState(true);
+  const [speed, setSpeed] = useState(defaultPenroseStaircaseSpec.walkerSpeed);
+  const [reveal, setReveal] = useState(false);
+  const [guess, setGuess] = useState<GuessId | null>(null);
+
+  useEffect(() => {
+    if (!canvasHostRef.current) {
+      return;
+    }
+
+    const controller = createPenroseStaircaseScene(canvasHostRef.current);
+    sceneControllerRef.current = controller;
+    controller.setSpeed(defaultPenroseStaircaseSpec.walkerSpeed);
+
+    return () => {
+      controller.dispose();
+      sceneControllerRef.current = null;
+    };
+  }, []);
+
+  // Keep the deterministic scene synchronized with the visitor pace control.
+  const handleSpeedChange = (nextSpeed: number) => {
+    setSpeed(nextSpeed);
+    sceneControllerRef.current?.setSpeed(nextSpeed);
+  };
+
+  // Pause and resume controls let visitors inspect a single corner closely.
+  const handleRunningChange = (nextRunning: boolean) => {
+    setRunning(nextRunning);
+    sceneControllerRef.current?.setRunning(nextRunning);
+  };
+
+  // Reveal mode exposes the hidden height gap and moves to a wider view.
+  const handleRevealChange = (nextReveal: boolean) => {
+    setReveal(nextReveal);
+    sceneControllerRef.current?.setReveal(nextReveal);
+  };
+
+  // Reset returns the visitor to the original illusion viewpoint.
+  const handleReset = () => {
+    setReveal(false);
+    sceneControllerRef.current?.resetCamera();
+  };
+
+  const selectedGuess = guessChoices.find((choice) => choice.id === guess);
+
+  return (
+    <section className="exhibitExperience" aria-labelledby="penroseTitle">
+      <div className="exhibitStage">
+        <div className="stageMeta">
+          <span>EXHIBIT 002</span>
+          <span>PERSPECTIVE</span>
+          <span>{reveal ? "REVEAL OPEN" : "ILLUSION LIVE"}</span>
+        </div>
+        <div
+          ref={canvasHostRef}
+          className="canvasHost"
+          role="img"
+          aria-label="A small walker climbs a square staircase that appears to rise forever and return to its starting point."
+        />
+        <div className="stageCaption">
+          <span>Drag to orbit</span>
+          <span>Scroll to zoom</span>
+          <span>Watch the front left corner</span>
+        </div>
+      </div>
+
+      <aside className="exhibitPanel">
+        <p className="eyebrow">NOW OPEN</p>
+        <h2 id="penroseTitle">The Staircase That Climbs Forever</h2>
+        <p className="panelCopy">
+          The walker climbs every flight and returns to the beginning without ever
+          walking down. Find where the loop breaks.
+        </p>
+
+        <div className="controlBlock">
+          <div className="controlHeader">
+            <label htmlFor="walkerSpeedControl">Walker pace</label>
+            <output htmlFor="walkerSpeedControl">{describeWalkerSpeed(speed)}</output>
+          </div>
+          <input
+            id="walkerSpeedControl"
+            type="range"
+            min={MINIMUM_WALKER_SPEED}
+            max={MAXIMUM_WALKER_SPEED}
+            step="0.05"
+            value={speed}
+            onChange={(event) => handleSpeedChange(Number(event.target.value))}
+          />
+          <div className="rangeLabels" aria-hidden="true">
+            <span>Slow</span>
+            <span>Steady</span>
+            <span>Fast</span>
+          </div>
+        </div>
+
+        <div className="buttonRow">
+          <button
+            className="primaryButton"
+            type="button"
+            onClick={() => handleRunningChange(!running)}
+          >
+            {running ? "Pause walker" : "Run walker"}
+          </button>
+          <button className="secondaryButton" type="button" onClick={handleReset}>
+            Reset view
+          </button>
+        </div>
+
+        <fieldset className="guessBlock">
+          <legend>Guess the trick</legend>
+          {guessChoices.map((choice) => (
+            <label className="guessChoice" key={choice.id}>
+              <input
+                type="radio"
+                name="penroseGuess"
+                value={choice.id}
+                checked={guess === choice.id}
+                onChange={() => setGuess(choice.id)}
+              />
+              <span>{choice.label}</span>
+            </label>
+          ))}
+          {selectedGuess ? (
+            <p className="guessFeedback" role="status">
+              {selectedGuess.correct
+                ? "That is the break in the loop. Open the reveal to measure it."
+                : "Not quite. Open the reveal and inspect the front left corner."}
+            </p>
+          ) : null}
+        </fieldset>
+
+        <button
+          className="revealButton"
+          type="button"
+          aria-expanded={reveal}
+          onClick={() => handleRevealChange(!reveal)}
+        >
+          {reveal ? "Close the reveal" : "Reveal the trick"}
+        </button>
+
+        {reveal ? (
+          <div className="revealCopy">
+            <p className="eyebrow">PRINCIPLE</p>
+            <h3>Perspective can hide a broken loop</h3>
+            <p>
+              Every flight rises, so the final corner ends far above the first corner.
+              The tall column hides that height gap from the opening viewpoint. Your
+              visual system completes the missing connection and reads the model as one
+              impossible loop.
+            </p>
+          </div>
+        ) : null}
+      </aside>
+    </section>
+  );
+}

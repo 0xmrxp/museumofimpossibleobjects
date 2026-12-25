@@ -23,7 +23,7 @@ export const exhibitCatalog: ExhibitCatalogItem[] = [
     number: "002",
     title: "Penrose Staircase",
     principle: "Perspective",
-    status: "comingSoon",
+    status: "open",
   },
   {
     id: "amesScaleRoom",

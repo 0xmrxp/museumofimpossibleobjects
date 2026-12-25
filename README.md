@@ -6,7 +6,7 @@ Museum of Impossible Objects is an interactive digital museum that turns a photo
 
 ## Project status
 
-This project is in early development for the Nebius AI Builder Hackathon. The museum shell and the first playable exhibit are available locally. Gravity Reversal Room includes an interactive Three.js scene, a gravity control, a falling ball test, a guess step, and a reveal mode. Photo analysis and the remaining five exhibits are still in development.
+This project is in early development for the Nebius AI Builder Hackathon. The museum shell and the first two playable exhibits are available in the public demo. Gravity Reversal Room includes an interactive Three.js scene, a gravity control, a falling ball test, a guess step, and a reveal mode. Penrose Staircase adds a looping walker, pace control, a guess step, and a reveal mode that exposes the hidden height gap. Photo analysis and the remaining four exhibits are still in development.
 
 ## The experience
 
@@ -97,7 +97,7 @@ npm install
 npm run dev
 ```
 
-Open the local address printed by Next.js. The first exhibit works without API credentials. Future Nebius and Tavily credentials belong in a local environment file based on the included example file. Never commit real credentials.
+Open the local address printed by Next.js. The open exhibits work without API credentials. Future Nebius and Tavily credentials belong in a local environment file based on the included example file. Never commit real credentials.
 
 Run the project checks before opening a pull request.
 
@@ -110,7 +110,7 @@ npm run build
 
 ## Roadmap
 
-1. Complete the remaining five exhibit templates.
+1. Complete the remaining four exhibit templates.
 2. Connect the object analysis pipeline.
 3. Add transformation selection for uploaded objects.
 4. Add cited science explanations.

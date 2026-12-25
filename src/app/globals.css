@@ -204,6 +204,10 @@ input:focus-visible {
   scroll-margin-top: 96px;
 }
 
+.exhibitSpacing {
+  margin-top: 32px;
+}
+
 .exhibitExperience {
   display: grid;
   grid-template-columns: minmax(0, 1.65fr) minmax(340px, 0.75fr);
