@@ -73,7 +73,7 @@ export function GravityReversalRoom() {
             sceneControllerRef.current = controller;
             controller.setGravity(gravityRef.current);
             controller.setReveal(revealRef.current);
-          }, 350);
+          }, 800);
         } else if (!entry.isIntersecting) {
           stopScene();
         }

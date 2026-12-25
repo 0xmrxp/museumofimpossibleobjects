@@ -38,13 +38,9 @@ function createBox(
   color: number,
 ): THREE.Mesh {
   const geometry = new THREE.BoxGeometry(width, height, depth);
-  const material = new THREE.MeshStandardMaterial({
-    color,
-    roughness: 0.82,
-    metalness: 0.02,
-  });
+  const material = new THREE.MeshBasicMaterial({ color });
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.castShadow = true;
+  mesh.castShadow = false;
   mesh.receiveShadow = true;
   return mesh;
 }
@@ -140,8 +136,7 @@ export function createGravityReversalScene(
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = false;
   container.appendChild(renderer.domElement);
 
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -157,8 +152,7 @@ export function createGravityReversalScene(
 
   const keyLight = new THREE.DirectionalLight(0xffffff, 3.2);
   keyLight.position.set(4.5, 7, 5);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.castShadow = false;
   scene.add(keyLight);
 
   const accentLight = new THREE.PointLight(COLORS.accent, 7, 7);
@@ -173,21 +167,17 @@ export function createGravityReversalScene(
   scene.add(chair);
 
   const ballGeometry = new THREE.SphereGeometry(BALL_RADIUS, 40, 28);
-  const ballMaterial = new THREE.MeshStandardMaterial({
+  const ballMaterial = new THREE.MeshBasicMaterial({
     color: COLORS.accent,
-    roughness: 0.28,
-    metalness: 0.05,
   });
   const ball = new THREE.Mesh(ballGeometry, ballMaterial);
-  ball.castShadow = true;
+  ball.castShadow = false;
   ball.receiveShadow = true;
   ball.position.set(1.25, 2.25, 0.35);
   scene.add(ball);
 
-  const supportMaterial = new THREE.MeshStandardMaterial({
+  const supportMaterial = new THREE.MeshBasicMaterial({
     color: COLORS.accent,
-    roughness: 0.35,
-    metalness: 0.1,
     transparent: true,
     opacity: 0.9,
   });
