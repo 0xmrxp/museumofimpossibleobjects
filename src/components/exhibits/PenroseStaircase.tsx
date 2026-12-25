@@ -58,42 +58,38 @@ export function PenroseStaircase() {
     }
 
     let controller: PenroseSceneController | null = null;
+    let startTimer = 0;
+
+    const stopScene = () => {
+      window.clearTimeout(startTimer);
+      controller?.dispose();
+      controller = null;
+      sceneControllerRef.current = null;
+      releaseExhibitScene(host);
+      setSceneStatus("waiting");
+    };
 
     const startScene = () => {
       if (controller) {
         return;
       }
 
-      try {
-        claimExhibitScene(host, () => {
-          controller?.dispose();
+      claimExhibitScene(host, stopScene);
+      window.clearTimeout(startTimer);
+      startTimer = window.setTimeout(() => {
+        try {
+          controller = createPenroseStaircaseScene(host);
+          sceneControllerRef.current = controller;
+          controller.setRunning(runningRef.current);
+          controller.setSpeed(speedRef.current);
+          controller.setReveal(revealRef.current);
+          setSceneStatus("ready");
+        } catch {
           controller = null;
           sceneControllerRef.current = null;
-          setSceneStatus("waiting");
-        });
-        controller = createPenroseStaircaseScene(host);
-        sceneControllerRef.current = controller;
-        controller.setRunning(runningRef.current);
-        controller.setSpeed(speedRef.current);
-        controller.setReveal(revealRef.current);
-        setSceneStatus("ready");
-      } catch {
-        controller = null;
-        sceneControllerRef.current = null;
-        setSceneStatus("error");
-      }
-    };
-
-    const stopScene = () => {
-      if (!controller) {
-        return;
-      }
-
-      controller.dispose();
-      controller = null;
-      sceneControllerRef.current = null;
-      releaseExhibitScene(host);
-      setSceneStatus("waiting");
+          setSceneStatus("error");
+        }
+      }, 350);
     };
 
     const observer = new IntersectionObserver(
@@ -120,9 +116,7 @@ export function PenroseStaircase() {
     return () => {
       window.clearTimeout(fallbackTimer);
       observer.disconnect();
-      controller?.dispose();
-      releaseExhibitScene(host);
-      sceneControllerRef.current = null;
+      stopScene();
     };
   }, []);
 

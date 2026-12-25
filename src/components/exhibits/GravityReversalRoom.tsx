@@ -53,23 +53,29 @@ export function GravityReversalRoom() {
     }
 
     let controller: GravitySceneController | null = null;
+    let startTimer = 0;
+
+    const stopScene = () => {
+      window.clearTimeout(startTimer);
+      controller?.dispose();
+      controller = null;
+      sceneControllerRef.current = null;
+      releaseExhibitScene(host);
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !controller) {
-          claimExhibitScene(host, () => {
-            controller?.dispose();
-            controller = null;
-            sceneControllerRef.current = null;
-          });
-          controller = createGravityReversalScene(host);
-          sceneControllerRef.current = controller;
-          controller.setGravity(gravityRef.current);
-          controller.setReveal(revealRef.current);
-        } else if (!entry.isIntersecting && controller) {
-          controller.dispose();
-          controller = null;
-          sceneControllerRef.current = null;
-          releaseExhibitScene(host);
+          claimExhibitScene(host, stopScene);
+          window.clearTimeout(startTimer);
+          startTimer = window.setTimeout(() => {
+            controller = createGravityReversalScene(host);
+            sceneControllerRef.current = controller;
+            controller.setGravity(gravityRef.current);
+            controller.setReveal(revealRef.current);
+          }, 350);
+        } else if (!entry.isIntersecting) {
+          stopScene();
         }
       },
       { threshold: 0.01 },
@@ -78,9 +84,7 @@ export function GravityReversalRoom() {
 
     return () => {
       observer.disconnect();
-      controller?.dispose();
-      releaseExhibitScene(host);
-      sceneControllerRef.current = null;
+      stopScene();
     };
   }, []);
 

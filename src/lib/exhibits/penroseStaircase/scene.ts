@@ -269,6 +269,7 @@ export function createPenroseStaircaseScene(
   let progress = 0.08;
   let previousTime = performance.now();
   let animationFrame = 0;
+  let cameraTransitionFrames = 0;
 
   // Keep the canvas matched to its responsive museum panel.
   const resize = () => {
@@ -338,6 +339,7 @@ export function createPenroseStaircaseScene(
       camera.position.copy(nextReveal ? revealCameraPosition : homeCameraPosition);
       controls.target.copy(cameraTarget);
       controls.update();
+      cameraTransitionFrames = 90;
       revealGroup.visible = nextReveal;
       maskingColumnMaterial.opacity = nextReveal ? 0.16 : 1;
       maskingColumnMaterial.color.setHex(nextReveal ? COLORS.accent : 0xffffff);
@@ -353,6 +355,7 @@ export function createPenroseStaircaseScene(
       camera.position.copy(homeCameraPosition);
       controls.target.copy(cameraTarget);
       controls.update();
+      cameraTransitionFrames = 90;
     },
     dispose() {
       window.cancelAnimationFrame(animationFrame);
