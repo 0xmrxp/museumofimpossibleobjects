@@ -598,6 +598,10 @@ input[type="range"] {
     padding-bottom: 72px;
   }
 
+  .sectionHeader .eyebrow {
+    margin-bottom: 18px;
+  }
+
   .sectionHeader h2 {
     margin-bottom: 20px;
   }
