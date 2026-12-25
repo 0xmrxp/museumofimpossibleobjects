@@ -318,6 +318,7 @@ export function createGravityReversalScene(
         }
       });
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     },
   };

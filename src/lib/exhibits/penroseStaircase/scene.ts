@@ -123,7 +123,7 @@ function createWalker(): {
 } {
   const group = new THREE.Group();
 
-  const bodyGeometry = new THREE.CapsuleGeometry(0.19, 0.42, 8, 18);
+  const bodyGeometry = new THREE.CylinderGeometry(0.19, 0.22, 0.62, 24);
   const bodyMaterial = new THREE.MeshStandardMaterial({
     color: COLORS.walker,
     roughness: 0.55,
@@ -201,9 +201,11 @@ export function createPenroseStaircaseScene(
   plinth.position.y = -0.11;
   scene.add(plinth);
 
-  const grid = new THREE.GridHelper(7, 14, 0xcfcfcf, 0xe2e2e2);
-  grid.position.y = 0.012;
-  scene.add(grid);
+  for (let index = -3; index <= 3; index += 1) {
+    const floorLine = createBox(7, 0.018, 0.025, 0xd4d4d4);
+    floorLine.position.set(0, 0.012, index);
+    scene.add(floorLine);
+  }
 
   for (let index = 0; index < CORNERS.length - 1; index += 1) {
     scene.add(createFlight(CORNERS[index], CORNERS[index + 1]));
@@ -246,14 +248,13 @@ export function createPenroseStaircaseScene(
   revealGroup.add(gapGuide);
 
   for (const point of [CORNERS[0], CORNERS[CORNERS.length - 1]]) {
-    const ringGeometry = new THREE.TorusGeometry(0.48, 0.045, 14, 42);
+    const ringGeometry = new THREE.SphereGeometry(0.22, 28, 20);
     const ringMaterial = new THREE.MeshStandardMaterial({
       color: COLORS.accent,
       roughness: 0.3,
     });
     const ring = new THREE.Mesh(ringGeometry, ringMaterial);
     ring.position.copy(point);
-    ring.rotation.x = Math.PI / 2;
     revealGroup.add(ring);
   }
 
@@ -359,6 +360,7 @@ export function createPenroseStaircaseScene(
         }
       });
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     },
   };

@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { claimExhibitScene, releaseExhibitScene } from "@/lib/exhibits/sceneGate";
 import {
   createGravityReversalScene,
   type GravitySceneController,
@@ -55,6 +56,11 @@ export function GravityReversalRoom() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !controller) {
+          claimExhibitScene(host, () => {
+            controller?.dispose();
+            controller = null;
+            sceneControllerRef.current = null;
+          });
           controller = createGravityReversalScene(host);
           sceneControllerRef.current = controller;
           controller.setGravity(gravityRef.current);
@@ -63,6 +69,7 @@ export function GravityReversalRoom() {
           controller.dispose();
           controller = null;
           sceneControllerRef.current = null;
+          releaseExhibitScene(host);
         }
       },
       { threshold: 0.2 },
@@ -72,6 +79,7 @@ export function GravityReversalRoom() {
     return () => {
       observer.disconnect();
       controller?.dispose();
+      releaseExhibitScene(host);
       sceneControllerRef.current = null;
     };
   }, []);

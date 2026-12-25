@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { claimExhibitScene, releaseExhibitScene } from "@/lib/exhibits/sceneGate";
 import {
   createPenroseStaircaseScene,
   type PenroseSceneController,
@@ -57,6 +58,11 @@ export function PenroseStaircase() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !controller) {
+          claimExhibitScene(host, () => {
+            controller?.dispose();
+            controller = null;
+            sceneControllerRef.current = null;
+          });
           controller = createPenroseStaircaseScene(host);
           sceneControllerRef.current = controller;
           controller.setRunning(runningRef.current);
@@ -66,6 +72,7 @@ export function PenroseStaircase() {
           controller.dispose();
           controller = null;
           sceneControllerRef.current = null;
+          releaseExhibitScene(host);
         }
       },
       { threshold: 0.2 },
@@ -75,6 +82,7 @@ export function PenroseStaircase() {
     return () => {
       observer.disconnect();
       controller?.dispose();
+      releaseExhibitScene(host);
       sceneControllerRef.current = null;
     };
   }, []);
