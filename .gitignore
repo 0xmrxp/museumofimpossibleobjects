@@ -19,3 +19,6 @@ out/
 # Editor files
 .vscode/
 .idea/
+
+# TypeScript incremental build data
+*.tsbuildinfo

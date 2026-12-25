@@ -6,7 +6,7 @@ Museum of Impossible Objects is an interactive digital museum that turns a photo
 
 ## Project status
 
-This project is in early development for the Nebius AI Builder Hackathon. The public repository currently establishes the product direction, technical architecture, design principles, and open source license. The application scaffold and the first playable exhibit are the next development milestone.
+This project is in early development for the Nebius AI Builder Hackathon. The museum shell and the first playable exhibit are available locally. Gravity Reversal Room includes an interactive Three.js scene, a gravity control, a falling ball test, a guess step, and a reveal mode. Photo analysis and the remaining five exhibits are still in development.
 
 ## The experience
 
@@ -88,17 +88,35 @@ Visitor photos are private by default. A photo is not published unless the visit
 
 The museum also separates visual illusion from scientific claim. Every reveal explains whether the effect comes from camera position, hidden geometry, altered simulation rules, lighting, scale, or another constructed mechanism.
 
+## Run locally
+
+Install dependencies and start the development server.
+
+```bash
+npm install
+npm run dev
+```
+
+Open the local address printed by Next.js. The first exhibit works without API credentials. Future Nebius and Tavily credentials belong in a local environment file based on the included example file. Never commit real credentials.
+
+Run the project checks before opening a pull request.
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
 ## Roadmap
 
-1. Build the museum shell and the first playable exhibit.
-2. Complete the six exhibit templates.
-3. Connect the object analysis pipeline.
-4. Add transformation selection and exhibit specification validation.
-5. Add the guess and reveal experience.
-6. Add cited science explanations.
-7. Add exhibit cards and shareable links.
-8. Run a public benchmark for accuracy, latency, reliability, and inference cost.
-9. Polish the hosted demo and documentation for hackathon judging.
+1. Complete the remaining five exhibit templates.
+2. Connect the object analysis pipeline.
+3. Add transformation selection for uploaded objects.
+4. Add cited science explanations.
+5. Add exhibit cards and shareable links.
+6. Run a public benchmark for accuracy, latency, reliability, and inference cost.
+7. Polish the hosted demo and documentation for hackathon judging.
 
 ## Contributing
 
