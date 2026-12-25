@@ -41,18 +41,40 @@ export function PenroseStaircase() {
   const [speed, setSpeed] = useState(defaultPenroseStaircaseSpec.walkerSpeed);
   const [reveal, setReveal] = useState(false);
   const [guess, setGuess] = useState<GuessId | null>(null);
+  const runningRef = useRef(running);
+  const speedRef = useRef(speed);
+  const revealRef = useRef(reveal);
 
+  // Create the WebGL scene only while this exhibit is visible. This keeps one
+  // active 3D context on the page and avoids blank canvases on weaker GPUs.
   useEffect(() => {
-    if (!canvasHostRef.current) {
+    const host = canvasHostRef.current;
+    if (!host) {
       return;
     }
 
-    const controller = createPenroseStaircaseScene(canvasHostRef.current);
-    sceneControllerRef.current = controller;
-    controller.setSpeed(defaultPenroseStaircaseSpec.walkerSpeed);
+    let controller: PenroseSceneController | null = null;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !controller) {
+          controller = createPenroseStaircaseScene(host);
+          sceneControllerRef.current = controller;
+          controller.setRunning(runningRef.current);
+          controller.setSpeed(speedRef.current);
+          controller.setReveal(revealRef.current);
+        } else if (!entry.isIntersecting && controller) {
+          controller.dispose();
+          controller = null;
+          sceneControllerRef.current = null;
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(host);
 
     return () => {
-      controller.dispose();
+      observer.disconnect();
+      controller?.dispose();
       sceneControllerRef.current = null;
     };
   }, []);
@@ -60,24 +82,28 @@ export function PenroseStaircase() {
   // Keep the deterministic scene synchronized with the visitor pace control.
   const handleSpeedChange = (nextSpeed: number) => {
     setSpeed(nextSpeed);
+    speedRef.current = nextSpeed;
     sceneControllerRef.current?.setSpeed(nextSpeed);
   };
 
   // Pause and resume controls let visitors inspect a single corner closely.
   const handleRunningChange = (nextRunning: boolean) => {
     setRunning(nextRunning);
+    runningRef.current = nextRunning;
     sceneControllerRef.current?.setRunning(nextRunning);
   };
 
   // Reveal mode exposes the hidden height gap and moves to a wider view.
   const handleRevealChange = (nextReveal: boolean) => {
     setReveal(nextReveal);
+    revealRef.current = nextReveal;
     sceneControllerRef.current?.setReveal(nextReveal);
   };
 
   // Reset returns the visitor to the original illusion viewpoint.
   const handleReset = () => {
     setReveal(false);
+    revealRef.current = false;
     sceneControllerRef.current?.resetCamera();
   };
 

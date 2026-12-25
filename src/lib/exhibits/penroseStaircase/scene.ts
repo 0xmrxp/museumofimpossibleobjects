@@ -16,9 +16,9 @@ const LOOP_SECONDS = 28;
 const COLORS = {
   canvas: 0xf7f7f7,
   floor: 0xe9e9e9,
-  step: 0xffffff,
+  step: 0xf0f0f0,
   stepEdge: 0x111111,
-  support: 0xd8d8d8,
+  support: 0xbdbdbd,
   accent: 0x0000ff,
   walker: 0x111111,
   walkerAccent: 0x0000ff,
@@ -169,9 +169,10 @@ export function createPenroseStaircaseScene(
   const revealCameraPosition = new THREE.Vector3(9.2, 10.2, 0.6);
   const cameraTarget = new THREE.Vector3(0, 2.35, 0);
   camera.position.copy(homeCameraPosition);
+  camera.lookAt(cameraTarget);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
@@ -189,7 +190,7 @@ export function createPenroseStaircaseScene(
   const keyLight = new THREE.DirectionalLight(0xffffff, 3.4);
   keyLight.position.set(5, 9, 6);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.mapSize.set(1024, 1024);
   scene.add(keyLight);
 
   const accentLight = new THREE.PointLight(COLORS.accent, 8, 9);

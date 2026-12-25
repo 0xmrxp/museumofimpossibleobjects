@@ -139,7 +139,7 @@ export function createGravityReversalScene(
   camera.position.copy(homeCameraPosition);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
@@ -158,7 +158,7 @@ export function createGravityReversalScene(
   const keyLight = new THREE.DirectionalLight(0xffffff, 3.2);
   keyLight.position.set(4.5, 7, 5);
   keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.mapSize.set(1024, 1024);
   scene.add(keyLight);
 
   const accentLight = new THREE.PointLight(COLORS.accent, 7, 7);

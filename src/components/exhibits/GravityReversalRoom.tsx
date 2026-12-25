@@ -40,18 +40,38 @@ export function GravityReversalRoom() {
   const [gravity, setGravity] = useState(defaultGravityReversalSpec.gravity);
   const [reveal, setReveal] = useState(false);
   const [guess, setGuess] = useState<GuessId | null>(null);
+  const gravityRef = useRef(gravity);
+  const revealRef = useRef(reveal);
 
+  // Create the WebGL scene only while this exhibit is visible. This keeps one
+  // active 3D context on the page and avoids blank canvases on weaker GPUs.
   useEffect(() => {
-    if (!canvasHostRef.current) {
+    const host = canvasHostRef.current;
+    if (!host) {
       return;
     }
 
-    const controller = createGravityReversalScene(canvasHostRef.current);
-    sceneControllerRef.current = controller;
-    controller.setGravity(defaultGravityReversalSpec.gravity);
+    let controller: GravitySceneController | null = null;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !controller) {
+          controller = createGravityReversalScene(host);
+          sceneControllerRef.current = controller;
+          controller.setGravity(gravityRef.current);
+          controller.setReveal(revealRef.current);
+        } else if (!entry.isIntersecting && controller) {
+          controller.dispose();
+          controller = null;
+          sceneControllerRef.current = null;
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(host);
 
     return () => {
-      controller.dispose();
+      observer.disconnect();
+      controller?.dispose();
       sceneControllerRef.current = null;
     };
   }, []);
@@ -59,18 +79,21 @@ export function GravityReversalRoom() {
   // Keep the deterministic scene synchronized with the visitor gravity control.
   const handleGravityChange = (nextGravity: number) => {
     setGravity(nextGravity);
+    gravityRef.current = nextGravity;
     sceneControllerRef.current?.setGravity(nextGravity);
   };
 
   // Reveal mode exposes the supports and moves the camera to a wider view.
   const handleRevealChange = (nextReveal: boolean) => {
     setReveal(nextReveal);
+    revealRef.current = nextReveal;
     sceneControllerRef.current?.setReveal(nextReveal);
   };
 
   // Reset returns the visitor to the original illusion viewpoint.
   const handleReset = () => {
     setReveal(false);
+    revealRef.current = false;
     sceneControllerRef.current?.resetCamera();
   };
 
