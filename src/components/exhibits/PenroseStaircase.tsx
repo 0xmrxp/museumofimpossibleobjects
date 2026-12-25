@@ -42,6 +42,9 @@ export function PenroseStaircase() {
   const [speed, setSpeed] = useState(defaultPenroseStaircaseSpec.walkerSpeed);
   const [reveal, setReveal] = useState(false);
   const [guess, setGuess] = useState<GuessId | null>(null);
+  const [sceneStatus, setSceneStatus] = useState<"waiting" | "ready" | "error">(
+    "waiting",
+  );
   const runningRef = useRef(running);
   const speedRef = useRef(speed);
   const revealRef = useRef(reveal);
@@ -55,31 +58,67 @@ export function PenroseStaircase() {
     }
 
     let controller: PenroseSceneController | null = null;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !controller) {
-          claimExhibitScene(host, () => {
-            controller?.dispose();
-            controller = null;
-            sceneControllerRef.current = null;
-          });
-          controller = createPenroseStaircaseScene(host);
-          sceneControllerRef.current = controller;
-          controller.setRunning(runningRef.current);
-          controller.setSpeed(speedRef.current);
-          controller.setReveal(revealRef.current);
-        } else if (!entry.isIntersecting && controller) {
-          controller.dispose();
+
+    const startScene = () => {
+      if (controller) {
+        return;
+      }
+
+      try {
+        claimExhibitScene(host, () => {
+          controller?.dispose();
           controller = null;
           sceneControllerRef.current = null;
-          releaseExhibitScene(host);
+          setSceneStatus("waiting");
+        });
+        controller = createPenroseStaircaseScene(host);
+        sceneControllerRef.current = controller;
+        controller.setRunning(runningRef.current);
+        controller.setSpeed(speedRef.current);
+        controller.setReveal(revealRef.current);
+        setSceneStatus("ready");
+      } catch {
+        controller = null;
+        sceneControllerRef.current = null;
+        setSceneStatus("error");
+      }
+    };
+
+    const stopScene = () => {
+      if (!controller) {
+        return;
+      }
+
+      controller.dispose();
+      controller = null;
+      sceneControllerRef.current = null;
+      releaseExhibitScene(host);
+      setSceneStatus("waiting");
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          startScene();
+        } else {
+          stopScene();
         }
       },
       { threshold: 0.05 },
     );
     observer.observe(host);
 
+    // Anchor navigation can settle before observers report in some browsers.
+    // This bounded fallback starts the scene if the host is already visible.
+    const fallbackTimer = window.setTimeout(() => {
+      const bounds = host.getBoundingClientRect();
+      if (bounds.bottom > 0 && bounds.top < window.innerHeight) {
+        startScene();
+      }
+    }, 800);
+
     return () => {
+      window.clearTimeout(fallbackTimer);
       observer.disconnect();
       controller?.dispose();
       releaseExhibitScene(host);
@@ -129,12 +168,19 @@ export function PenroseStaircase() {
           ref={canvasHostRef}
           className="canvasHost"
           role="img"
+          data-scene-status={sceneStatus}
           aria-label="A small walker climbs a square staircase that appears to rise forever and return to its starting point."
         />
         <div className="stageCaption">
           <span>Drag to orbit</span>
           <span>Scroll to zoom</span>
-          <span>Watch the front left corner</span>
+          <span>
+            {sceneStatus === "ready"
+              ? "Scene ready"
+              : sceneStatus === "error"
+                ? "Scene unavailable"
+                : "Scene loading"}
+          </span>
         </div>
       </div>
 

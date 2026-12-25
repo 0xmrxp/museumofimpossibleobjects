@@ -14,11 +14,11 @@ export interface PenroseSceneController {
 const STEPS_PER_FLIGHT = 8;
 const LOOP_SECONDS = 28;
 const COLORS = {
-  canvas: 0xf7f7f7,
+  canvas: 0xeef2ff,
   floor: 0xe9e9e9,
-  step: 0xf0f0f0,
+  step: 0xd9d9d9,
   stepEdge: 0x111111,
-  support: 0xbdbdbd,
+  support: 0x8f8f8f,
   accent: 0x0000ff,
   walker: 0x111111,
   walkerAccent: 0x0000ff,
