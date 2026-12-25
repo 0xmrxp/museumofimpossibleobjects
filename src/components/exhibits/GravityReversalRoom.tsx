@@ -100,7 +100,7 @@ export function GravityReversalRoom() {
           stopScene();
         }
       },
-      { threshold: 0.01 },
+      { threshold: 0.35 },
     );
     observer.observe(host);
 
@@ -108,7 +108,10 @@ export function GravityReversalRoom() {
     // A light visibility check keeps the visible exhibit scene alive.
     const visibilityTimer = window.setInterval(() => {
       const bounds = host.getBoundingClientRect();
-      const visible = bounds.bottom > 0 && bounds.top < window.innerHeight;
+      const visibleHeight =
+        Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, 0);
+      const center = bounds.top + bounds.height / 2;
+      const visible = visibleHeight > 300 && center > 0 && center < window.innerHeight;
       if (visible) {
         startScene();
       } else if (controller || startPending) {

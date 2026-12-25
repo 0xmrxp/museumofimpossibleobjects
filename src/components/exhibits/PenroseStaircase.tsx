@@ -100,7 +100,7 @@ export function PenroseStaircase() {
           stopScene();
         }
       },
-      { threshold: 0.01 },
+      { threshold: 0.35 },
     );
     observer.observe(host);
 
@@ -108,7 +108,10 @@ export function PenroseStaircase() {
     // This bounded fallback starts the scene if the host is already visible.
     const fallbackTimer = window.setTimeout(() => {
       const bounds = host.getBoundingClientRect();
-      if (bounds.bottom > 0 && bounds.top < window.innerHeight) {
+      const visibleHeight =
+        Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, 0);
+      const center = bounds.top + bounds.height / 2;
+      if (visibleHeight > 300 && center > 0 && center < window.innerHeight) {
         startScene();
       }
     }, 800);
