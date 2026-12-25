@@ -104,7 +104,7 @@ export function PenroseStaircase() {
           stopScene();
         }
       },
-      { threshold: 0.01, rootMargin: "300px" },
+      { threshold: 0.01 },
     );
     observer.observe(host);
 

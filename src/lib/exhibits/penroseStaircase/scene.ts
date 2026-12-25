@@ -171,7 +171,7 @@ export function createPenroseStaircaseScene(
 
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
   const homeCameraPosition = new THREE.Vector3(7.6, 6.4, 8.8);
-  const revealCameraPosition = new THREE.Vector3(9.2, 10.2, 0.6);
+  const revealCameraPosition = new THREE.Vector3(12.5, 13.5, 4.5);
   const cameraTarget = new THREE.Vector3(0, 2.35, 0);
   camera.position.copy(homeCameraPosition);
   camera.lookAt(cameraTarget);
@@ -183,10 +183,10 @@ export function createPenroseStaircaseScene(
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(cameraTarget);
-  controls.enableDamping = true;
+  controls.enableDamping = false;
   controls.dampingFactor = 0.06;
   controls.minDistance = 5;
-  controls.maxDistance = 16;
+  controls.maxDistance = 22;
   controls.maxPolarAngle = Math.PI * 0.58;
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0xd8d8d8, 2.5));
