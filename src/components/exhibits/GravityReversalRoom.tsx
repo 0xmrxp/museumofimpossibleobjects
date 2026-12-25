@@ -72,7 +72,7 @@ export function GravityReversalRoom() {
           releaseExhibitScene(host);
         }
       },
-      { threshold: 0.2 },
+      { threshold: 0.01, rootMargin: "300px" },
     );
     observer.observe(host);
 

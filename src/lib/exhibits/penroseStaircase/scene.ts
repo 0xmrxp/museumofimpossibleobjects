@@ -266,7 +266,7 @@ export function createPenroseStaircaseScene(
   let running = true;
   let speed = 1;
   let reveal = false;
-  let progress = 0;
+  let progress = 0.08;
   let previousTime = performance.now();
   let animationFrame = 0;
 
@@ -335,12 +335,15 @@ export function createPenroseStaircaseScene(
     },
     setReveal(nextReveal: boolean) {
       reveal = nextReveal;
+      camera.position.copy(nextReveal ? revealCameraPosition : homeCameraPosition);
+      controls.target.copy(cameraTarget);
+      controls.update();
       revealGroup.visible = nextReveal;
       maskingColumnMaterial.opacity = nextReveal ? 0.16 : 1;
       maskingColumnMaterial.color.setHex(nextReveal ? COLORS.accent : 0xffffff);
     },
     resetWalker() {
-      progress = 0;
+      progress = 0.08;
     },
     resetCamera() {
       reveal = false;
