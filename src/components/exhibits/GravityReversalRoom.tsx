@@ -41,6 +41,9 @@ export function GravityReversalRoom() {
   const [gravity, setGravity] = useState(defaultGravityReversalSpec.gravity);
   const [reveal, setReveal] = useState(false);
   const [guess, setGuess] = useState<GuessId | null>(null);
+  const [sceneStatus, setSceneStatus] = useState<"waiting" | "ready" | "error">(
+    "waiting",
+  );
   const gravityRef = useRef(gravity);
   const revealRef = useRef(reveal);
 
@@ -54,27 +57,46 @@ export function GravityReversalRoom() {
 
     let controller: GravitySceneController | null = null;
     let startTimer = 0;
+    let startPending = false;
 
     const stopScene = () => {
       window.clearTimeout(startTimer);
+      startPending = false;
       controller?.dispose();
       controller = null;
       sceneControllerRef.current = null;
       releaseExhibitScene(host);
+      setSceneStatus("waiting");
+    };
+
+    const startScene = () => {
+      if (controller || startPending) {
+        return;
+      }
+
+      startPending = true;
+      claimExhibitScene(host, stopScene);
+      startTimer = window.setTimeout(() => {
+        startPending = false;
+        try {
+          controller = createGravityReversalScene(host);
+          sceneControllerRef.current = controller;
+          controller.setGravity(gravityRef.current);
+          controller.setReveal(revealRef.current);
+          setSceneStatus("ready");
+        } catch {
+          controller = null;
+          sceneControllerRef.current = null;
+          setSceneStatus("error");
+        }
+      }, 800);
     };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !controller) {
-          claimExhibitScene(host, stopScene);
-          window.clearTimeout(startTimer);
-          startTimer = window.setTimeout(() => {
-            controller = createGravityReversalScene(host);
-            sceneControllerRef.current = controller;
-            controller.setGravity(gravityRef.current);
-            controller.setReveal(revealRef.current);
-          }, 800);
-        } else if (!entry.isIntersecting) {
+        if (entry.isIntersecting) {
+          startScene();
+        } else {
           stopScene();
         }
       },
@@ -82,7 +104,20 @@ export function GravityReversalRoom() {
     );
     observer.observe(host);
 
+    // Some browsers miss observer transitions during fast anchor scrolling.
+    // A light visibility check keeps the visible exhibit scene alive.
+    const visibilityTimer = window.setInterval(() => {
+      const bounds = host.getBoundingClientRect();
+      const visible = bounds.bottom > 0 && bounds.top < window.innerHeight;
+      if (visible) {
+        startScene();
+      } else if (controller || startPending) {
+        stopScene();
+      }
+    }, 1000);
+
     return () => {
+      window.clearInterval(visibilityTimer);
       observer.disconnect();
       stopScene();
     };
@@ -123,12 +158,19 @@ export function GravityReversalRoom() {
           ref={canvasHostRef}
           className="canvasHost"
           role="img"
+          data-scene-status={sceneStatus}
           aria-label="A wooden chair rests on the ceiling of a bright museum room while a blue ball falls upward."
         />
         <div className="stageCaption">
           <span>Drag to orbit</span>
           <span>Scroll to zoom</span>
-          <span>Change gravity to test the room</span>
+          <span>
+            {sceneStatus === "ready"
+              ? "Scene ready"
+              : sceneStatus === "error"
+                ? "Scene unavailable"
+                : "Scene loading"}
+          </span>
         </div>
       </div>
 
